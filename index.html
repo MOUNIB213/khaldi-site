@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منيب خالدي</title>
+<meta name="claude:search" content="Personal portfolio website of Mounib Khaldi, in Arabic and English. A giant Arabic name stretches its letters under the pointer, followed by a featured school platform project, services, skills with a small question-and-answer bot, and contact links. Yellow, deep green and red poster look.">
+<meta name="description" content="منيب خالدي: مواقع وتطبيقات وبوتات تليجرام وذكاء اصطناعي تحل مشاكل الناس. Mounib Khaldi builds websites, apps, Telegram bots and AI tools.">
+<meta property="og:title" content="منيب خالدي | Mounib Khaldi">
+<meta property="og:description" content="مواقع وتطبيقات وبوتات وذكاء اصطناعي تحل مشاكل الناس.">
+<meta name="theme-color" content="#ffc91f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+  // تُضبط اللغة قبل الرسم حتى لا تومض الصفحة.
+  try {
+    const l = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang");
+    if (l === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+  } catch {}
+</script>
+</head>
+<body>
+<!-- كل نص مكتوب مرتين متجاورتين: lang="ar" ثم lang="en". عدّل الاثنين معاً. -->
+<a class="skip" href="#work"><span lang="ar">إلى المحتوى</span><span lang="en">Skip to content</span></a>
+
+<header class="top wrap">
+  <nav id="nav">
+    <a href="#work"><span lang="ar">المشاريع</span><span lang="en">Projects</span></a>
+    <a href="#services"><span lang="ar">الخدمات</span><span lang="en">Services</span></a>
+    <a href="#skills"><span lang="ar">المهارات</span><span lang="en">Skills</span></a>
+    <a href="#contact"><span lang="ar">تواصل</span><span lang="en">Contact</span></a>
+  </nav>
+  <button id="lang" type="button"><span lang="ar"><bdi lang="en" class="keep">English</bdi></span><span lang="en"><bdi lang="ar" class="keep">العربية</bdi></span></button>
+</header>
+
+<main>
+<section class="hero wrap">
+  <h1>
+    <span class="name-text"><span lang="ar">منيب خالدي</span><span lang="en">Mounib Khaldi</span></span>
+    <svg id="name" aria-hidden="true" focusable="false"></svg>
+  </h1>
+  <div class="intro">
+    <p class="lead">
+      <span lang="ar">أبني مواقع وتطبيقات وبوتات تستعين بالذكاء الاصطناعي لتحل مشاكل الناس.</span>
+      <span lang="en">I’m Mounib Khaldi. I build websites, apps and bots that use AI to solve people’s problems.</span>
+    </p>
+    <div class="actions">
+      <a class="btn" href="#contact"><span lang="ar">تواصل معي</span><span lang="en">Contact me</span></a>
+      <a class="btn quiet" href="#work"><span lang="ar">شاهد مشروعي</span><span lang="en">See my project</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="work">
+  <div class="wrap work-grid">
+    <div class="work-copy">
+      <h2><span lang="ar">منصة فَصْل</span><span lang="en">FASL, a class platform</span></h2>
+      <p class="big">
+        <span lang="ar">بنيتها تطوّعاً لقسمي في الثانوية، ليجد زملائي وأساتذتي يومهم الدراسي في مكان واحد.</span>
+        <span lang="en">I built it as a volunteer for my high school class, so classmates and teachers find the whole school day in one place.</span>
+      </p>
+      <dl>
+        <div><dt><span lang="ar">للتلميذ</span><span lang="en">For students</span></dt>
+          <dd><span lang="ar">الحصة القادمة، والواجبات حسب موعدها، والدروس، وعلاماته هو وحده.</span><span lang="en">The next class, homework by due date, lessons, and only their own grades.</span></dd></div>
+        <div><dt><span lang="ar">للأستاذ</span><span lang="en">For teachers</span></dt>
+          <dd><span lang="ar">نشر الواجبات وتصحيحها، وإدخال علامات مادته، والرد على أسئلة الدرس.</span><span lang="en">Set and mark homework, enter grades for their subject, answer lesson questions.</span></dd></div>
+        <div><dt><span lang="ar">المساعد الذكي</span><span lang="en">AI assistant</span></dt>
+          <dd><span lang="ar">يلخّص الدرس ويشرحه، ويصنع اختباراً قصيراً وخطة مراجعة.</span><span lang="en">Summarises and explains lessons, writes short quizzes and revision plans.</span></dd></div>
+      </dl>
+      <p class="note">
+        <span lang="ar">بُنيت بـ Next.js وSupabase. وهي خاصة بأعضاء القسم، لذلك لا رابط لها هنا.</span>
+        <span lang="en">Built with Next.js and Supabase. It is private to class members, so there is no link here.</span>
+      </p>
+    </div>
+    <div class="shots">
+      <img class="desk" src="assets/fasl-desk.jpg" width="1920" height="1043" loading="lazy" alt="الصفحة الأولى لمنصة فصل على الحاسوب: سبورة ودرس رياضيات وروبوت صغير">
+      <img class="phone" src="assets/fasl-phone.jpg" width="585" height="1170" loading="lazy" alt="الصفحة نفسها على الهاتف">
+    </div>
+  </div>
+</section>
+
+<section id="services" class="services wrap">
+  <h2><span lang="ar">ماذا أقدّم لك</span><span lang="en">What I can do for you</span></h2>
+  <ul>
+    <li><h3><span lang="ar">مواقع</span><span lang="en">Websites</span></h3><i></i>
+      <p><span lang="ar">موقع لك أو لمشروعك، يعمل جيداً على الهاتف والحاسوب.</span><span lang="en">A site for you or your project that works well on phones and computers.</span></p></li>
+    <li><h3><span lang="ar">تصميم تطبيقات</span><span lang="en">App design</span></h3><i></i>
+      <p><span lang="ar">شاشات واضحة وخطوات قليلة، من الفكرة إلى نموذج تجرّبه.</span><span lang="en">Clear screens and few steps, from the idea to a prototype you can try.</span></p></li>
+    <li><h3><span lang="ar">استشارات</span><span lang="en">Consulting</span></h3><i></i>
+      <p><span lang="ar">نناقش فكرتك، وأقترح عليك الأدوات المناسبة وطريق البداية.</span><span lang="en">We talk through your idea and I suggest the right tools and a way to start.</span></p></li>
+  </ul>
+  <p class="more"><span lang="ar">تحتاج شيئاً آخر، كبوت أو أداة ذكاء اصطناعي؟ <a href="#contact">اسألني عنه</a>.</span><span lang="en">Need something else, like a bot or an AI tool? <a href="#contact">Ask me about it</a>.</span></p>
+</section>
+
+<section id="skills" class="skills">
+  <div class="wrap skills-grid">
+    <div>
+      <h2><span lang="ar">ما أتقنه</span><span lang="en">What I’m good at</span></h2>
+      <ul class="skill-list">
+        <li><span lang="ar">بناء المواقع</span><span lang="en">Building websites</span></li>
+        <li><span lang="ar">الذكاء الاصطناعي</span><span lang="en">Artificial intelligence</span></li>
+        <li><span lang="ar">بوتات تليجرام</span><span lang="en">Telegram bots</span></li>
+        <li><span lang="ar">بايثون</span><span lang="en">Python</span></li>
+      </ul>
+      <h3><span lang="ar">مساري حتى الآن</span><span lang="en">My path so far</span></h3>
+      <p><span lang="ar">أدرس في الثانوية، وأتعلّم البرمجة بالبناء. من مشاريعي منصة فَصْل، ويهمني كل ما يتعلق بالتكنولوجيا.</span><span lang="en">I’m in high school and I learn programming by building. FASL is one of my projects, and everything about technology interests me.</span></p>
+    </div>
+    <div class="bot">
+      <h3><span lang="ar">اسأل البوت عني</span><span lang="en">Ask the bot about me</span></h3>
+      <div id="chat" aria-live="polite"></div>
+      <div id="asks"></div>
+      <p class="note"><span lang="ar">مثال صغير، وردوده مكتوبة مسبقاً.</span><span lang="en">A small example with pre-written replies.</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <h2><span lang="ar">عندك مشكلة تحلّها التكنولوجيا؟ حدّثني عنها.</span><span lang="en">Have a problem technology can solve? Tell me about it.</span></h2>
+    <ul id="links"></ul>
+    <p id="nolinks"><span lang="ar">روابط التواصل ستُضاف هنا قريباً.</span><span lang="en">Contact links will be added here soon.</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><span><span lang="ar">منيب خالدي</span><span lang="en">Mounib Khaldi</span></span><a href="#nav"><span lang="ar">إلى الأعلى</span><span lang="en">Back to top</span></a></footer>
+
+<script src="links.js"></script>
+<script src="name.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
