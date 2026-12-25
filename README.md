@@ -7,9 +7,14 @@
 | أضيف بريدي وحساباتي | `links.js` |
 | أعدّل النصوص | `index.html`، كل نص بالعربية ثم بالإنجليزية بجانبه |
 | أعدّل أسئلة البوت وردوده | `main.js`، القسم `BOT` |
-| أغيّر الألوان | `style.css`، السطر `:root` |
+| أغيّر الألوان | `style.css`، السطر `:root`، وألوان الاسم المجسّم في `stage.js`، القسم `paint` |
+| أفهم التصميم وقواعده | `DESIGN.md` |
+
+الملفات: `letters.js` رسم الحروف، و`main.js` اللغة والبوت والاسم المسطح، و`scenes.js` مشاهد التمرير، و`stage.js` الاسم المجسّم، و`vendor/` نسختا GSAP وThree.js.
+من طلب في جهازه تقليل الحركة، أو لا يدعم جهازه WebGL، يرى الموقع كاملاً باسم مسطح.
 
 للنشر المجاني على Vercel: مشروع جديد من هذا المستودع، واترك Framework Preset على Other. أضف `?lang=en` إلى الرابط لفتح النسخة الإنجليزية مباشرة.
 
-الخطوط: Alexandria وNoto Kufi Arabic (حروف الاسم في `name.js`)، برخصة SIL OFL 1.1.
+الخطوط: Alexandria وNoto Kufi Arabic (حروف الاسم في `letters.js`)، برخصة SIL OFL 1.1.
+Three.js برخصة MIT (`vendor/three-LICENSE.txt`)، وGSAP برخصته المجانية القياسية: https://gsap.com/standard-license
 صورتا «فَصْل» من الصفحة العامة للمنصة، دون أي بيانات تلاميذ، وحُذف منهما اسم القسم.

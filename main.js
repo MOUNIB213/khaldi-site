@@ -4,103 +4,193 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   root.classList.add("js");
 
-  /* ---------- الاسم: السطر يملأ العرض دائماً، والكشيدة تنتقل إلى حيث المؤشر ---------- */
+  /* ---------- الحروف: كل سطر يملأ عرضه، والكشيدة تأخذ ما بقي من المساحة ---------- */
   const NS = "http://www.w3.org/2000/svg";
-  const svg = $("name");
-  const BASE = [850, 1950]; // خط الكتابة لكل سطر
-  const H = 2440;
   const BAR = 148; // سماكة الوصلة في الخط نفسه
-  const make = (tag, attrs) => {
+  const SPACE = 300;
+  const make = (parent, tag, attrs) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
-    return svg.appendChild(e);
-  };
-  const lines = window.NAME.map((letters, row) => ({
-    row,
-    natural: letters.reduce((s, l) => s + l.w, 0),
-    letters: letters.map((l) => ({
-      ...l,
-      bar: l.join ? make("rect", { y: BASE[row] - BAR, height: BAR }) : null,
-      el: make("path", { d: l.d }),
-      gap: 0,
-    })),
-  }));
-
-  let W = 4000;
-  let open = still.matches ? 1 : 0; // 0 = الحروف متراصة، 1 = السطر ممتد
-  let pointer = null; // موضع المؤشر من 0 يميناً إلى 1 يساراً
-  let frame = 0;
-
-  const targets = (line) => {
-    const joins = line.letters.filter((l) => l.join);
-    const free = Math.max(0, W - line.natural) * open;
-    const weight = joins.map((_, i) => {
-      if (pointer === null) return 1;
-      const at = (i + 0.5) / joins.length;
-      return 0.08 + Math.exp(-(((pointer - at) * joins.length * 0.95) ** 2));
-    });
-    const sum = weight.reduce((a, b) => a + b, 0);
-    return joins.map((l, i) => [l, (free * weight[i]) / sum]);
+    return parent.appendChild(e);
   };
 
-  const draw = () => {
-    for (const line of lines) {
-      let x = W;
-      for (const l of line.letters) {
-        x -= l.w;
-        l.el.setAttribute("transform", `translate(${x.toFixed(1)} ${BASE[line.row]})`);
-        if (l.bar) {
-          l.bar.setAttribute("x", (x - l.gap).toFixed(1));
-          l.bar.setAttribute("width", l.gap.toFixed(1));
-          x -= l.gap;
-        }
+  // سطر من الحروف: مواضعها فقط، يرسمها SVG هنا أو Three.js في stage.js
+  class Line {
+    constructor(words) {
+      this.letters = words.flatMap((word, i) => word.map((l, k) => ({ ...l, gap: 0, before: i && !k ? SPACE : 0 })));
+      this.joins = this.letters.filter((l) => l.join);
+      this.natural = this.letters.reduce((s, l) => s + l.w + l.before, 0);
+    }
+    // توزيع المساحة الحرة على الوصلات؛ الأقرب إلى المؤشر يأخذ أكثر
+    share(width, open, pointer) {
+      const free = Math.max(0, width - this.natural) * open;
+      const n = this.joins.length;
+      const weight = this.joins.map((_, i) =>
+        pointer === null ? 1 : 0.08 + Math.exp(-(((pointer - (i + 0.5) / n) * n * 0.95) ** 2)));
+      const sum = weight.reduce((a, b) => a + b, 0);
+      return weight.map((w) => (free * w) / sum);
+    }
+    place(width) {
+      let x = width;
+      for (const l of this.letters) {
+        x -= l.w + l.before;
+        l.x = x;
+        x -= l.gap;
       }
     }
-  };
+  }
 
-  let last = 0;
-  const step = (now) => {
-    const ease = 1 - Math.exp(-Math.max(0, Math.min(now - last, 50)) / 130);
-    last = now;
-    let moving = false;
-    for (const line of lines)
-      for (const [l, to] of targets(line)) {
-        const d = to - l.gap;
-        if (Math.abs(d) > 0.5) moving = true;
-        l.gap += still.matches || Math.abs(d) <= 0.5 ? d : d * ease;
+  // رسم سطر في SVG
+  class Ink {
+    constructor(svg, line, base) {
+      this.line = line;
+      this.base = base;
+      this.g = make(svg, "g", {});
+      this.bars = line.letters.map((l) => (l.join ? make(this.g, "rect", { y: base - BAR, height: BAR }) : null));
+      this.paths = line.letters.map((l) => make(this.g, "path", { d: l.d }));
+    }
+    draw(width) {
+      this.line.place(width);
+      this.line.letters.forEach((l, i) => {
+        this.paths[i].setAttribute("transform", `translate(${l.x.toFixed(1)} ${this.base})`);
+        this.bars[i]?.setAttribute("x", (l.x - l.gap).toFixed(1));
+        this.bars[i]?.setAttribute("width", l.gap.toFixed(1));
+      });
+    }
+  }
+
+  /* الاسم: نموذج واحد يظهر في أول الصفحة وآخرها */
+  const NAME = {
+    H: 2440, BASE: [850, 1950], BAR, W: 4000,
+    lines: window.LETTERS.name.map((words) => new Line(words)),
+    open: 0, pointer: null,
+    // يقرّب الوصلات من أهدافها، ويعيد true ما دامت تتحرك
+    step(dt) {
+      const ease = still.matches ? 1 : 1 - Math.exp(-Math.max(0, Math.min(dt, 50)) / 130);
+      let moving = false;
+      for (const line of this.lines) {
+        line.share(this.W, this.open, this.pointer).forEach((to, i) => {
+          const d = to - line.joins[i].gap;
+          if (Math.abs(d) > 0.5) moving = true;
+          line.joins[i].gap += Math.abs(d) <= 0.5 ? d : d * ease;
+        });
+        line.place(this.W);
       }
-    draw();
+      return moving;
+    },
+    widthFor: (w, h) => Math.max(3500, (2440 * w) / h),
+  };
+  window.NameModel = NAME;
+
+  const signs = [$("name"), $("name-end")].map((svg) => ({
+    svg, inks: NAME.lines.map((l, i) => new Ink(svg, l, NAME.BASE[i])),
+  }));
+  let frame = 0;
+  let last = 0;
+  let live = signs[0];
+  const measure = (sign) => {
+    const w = sign.svg.clientWidth;
+    if (!w) return;
+    const share = sign === signs[0] ? 0.58 : 0.42;
+    NAME.W = NAME.widthFor(w, Math.min(w * 0.7, innerHeight * share));
+    sign.svg.setAttribute("viewBox", `0 0 ${NAME.W} ${NAME.H}`);
+  };
+  const settle = (sign) => {
+    measure(sign);
+    for (const l of NAME.lines) l.share(NAME.W, sign === live ? NAME.open : 1, null).forEach((g, i) => { l.joins[i].gap = g; });
+    for (const ink of sign.inks) ink.draw(NAME.W);
+  };
+  const step = (now) => {
+    const moving = NAME.step(now - last);
+    last = now;
+    for (const ink of live.inks) ink.draw(NAME.W);
     frame = moving ? requestAnimationFrame(step) : 0;
   };
-  const wake = () => {
+  NAME.wake = () => {
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
   };
-
-  const measure = () => {
-    const w = svg.clientWidth;
-    if (!w) return;
-    const h = Math.min(w * 0.7, innerHeight * 0.58);
-    W = Math.max(3500, (H * w) / h);
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    if (open) for (const line of lines) for (const [l, to] of targets(line)) l.gap = to;
-    draw();
-  };
-  const sizer = new ResizeObserver(measure);
-  sizer.observe(svg);
-  measure();
-  setTimeout(() => { open = 1; wake(); }, 350);
-
+  NAME.layout = () => { settle(signs[1]); settle(signs[0]); };
   const follow = (e) => {
-    if (still.matches) return;
-    const r = svg.getBoundingClientRect();
-    pointer = Math.min(1, Math.max(0, (r.right - e.clientX) / r.width));
-    wake();
+    if (still.matches || NAME.staged) return;
+    live = signs.find((s) => s.svg === e.currentTarget);
+    measure(live);
+    const r = live.svg.getBoundingClientRect();
+    NAME.pointer = Math.min(1, Math.max(0, (r.right - e.clientX) / r.width));
+    NAME.wake();
   };
-  const release = () => { pointer = null; wake(); };
-  svg.addEventListener("pointermove", follow);
-  svg.addEventListener("pointerdown", follow);
-  svg.addEventListener("pointerleave", release);
-  svg.addEventListener("pointercancel", release);
+  const release = () => { if (!NAME.staged) { NAME.pointer = null; NAME.wake(); } };
+  for (const { svg } of signs) {
+    svg.addEventListener("pointermove", follow);
+    svg.addEventListener("pointerdown", follow);
+    svg.addEventListener("pointerleave", release);
+    svg.addEventListener("pointercancel", release);
+  }
+  const sizer = new ResizeObserver(() => NAME.layout());
+  sizer.observe(signs[0].svg);
+  NAME.open = still.matches ? 1 : 0;
+  NAME.layout();
+
+  /* كلمات الخدمات: تمتد مع التمرير (scenes.js)، وممتدة كاملة بدونه */
+  const narrow = matchMedia("(max-width: 700px)");
+  window.ServiceWords = [];
+  const buildWords = () => {
+    window.ServiceWords = [];
+    for (const li of document.querySelectorAll("[data-word]")) {
+      li.querySelector(".word, .latin")?.remove();
+      const title = li.querySelector("h3");
+      const row = { li, s: 1 };
+      if (root.lang === "en") {
+        const div = document.createElement("div");
+        div.className = "latin";
+        div.setAttribute("aria-hidden", "true");
+        div.textContent = title.querySelector("[lang=en]").textContent;
+        title.after(div);
+        title.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";
+        row.set = (s) => { row.s = s; div.style.setProperty("--s", s); };
+      } else {
+        title.style.cssText = "";
+        const words = window.LETTERS[li.dataset.word][0];
+        const W = narrow.matches ? 5700 : 9000;
+        const svg = document.createElementNS(NS, "svg");
+        svg.classList.add("word");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        title.after(svg);
+        const rows = narrow.matches ? words.map((w) => [w]) : [words];
+        const inks = rows.map((r, i) => new Ink(svg, new Line(r), i * 1350));
+        row.set = (s) => {
+          row.s = s;
+          for (const ink of inks) {
+            ink.line.share(W, s, null).forEach((g, i) => { ink.line.joins[i].gap = g; });
+            ink.draw(W);
+          }
+        };
+        row.set(1);
+        const box = svg.getBBox();
+        svg.setAttribute("viewBox", `0 ${Math.floor(box.y)} ${W} ${Math.ceil(box.height)}`);
+      }
+      row.set(1);
+      window.ServiceWords.push(row);
+    }
+    dispatchEvent(new Event("words"));
+  };
+  narrow.addEventListener("change", buildWords);
+
+  /* مشهد فَصْل: زر كل خطوة يختار ما تعرضه الصورة */
+  const steps = [...document.querySelectorAll(".steps li")];
+  const frameBox = document.querySelector(".frame");
+  window.showStep = (n) => {
+    if (+frameBox.dataset.step === n && steps[n].classList.contains("on")) return;
+    frameBox.dataset.step = n;
+    steps.forEach((li, i) => {
+      li.classList.toggle("on", i === n);
+      li.firstElementChild.setAttribute("aria-expanded", i === n);
+    });
+  };
+  steps.forEach((li, i) => {
+    li.firstElementChild.setAttribute("aria-expanded", i === 0);
+    li.firstElementChild.onclick = () => (window.goStep ? window.goStep(i) : window.showStep(i));
+  });
 
   /* ---------- روابط التواصل من links.js ---------- */
   const LABELS = {
@@ -180,6 +270,7 @@
     document.title = lang === "en" ? "Mounib Khaldi" : "منيب خالدي";
     paintLinks();
     paintBot();
+    buildWords();
   };
   $("lang").onclick = () => {
     const next = root.lang === "en" ? "ar" : "en";
